@@ -232,7 +232,7 @@
     <string name="playback_cache_disabled">Önbellek devre dışı</string>
     <string name="playback_cache_limit_value_mb">%1$s MB</string>
     <string name="playback_cache_limit_value_gb">%1$s GB</string>
-    <string name="playback_cache_description">Akış sırasında şarkılar önbelleğe alınır; tekrar oynatma anında başlar ve önbelleğe alınan şarkılar çevrimdışı da çalar. Önbellek, tercih ettiğiniz kaliteyle eşleşir.</string>
+    <string name="playback_cache_description">Açıldığında şarkılar oynatma sırasında önbelleğe alınır. Tekrar oynatırken, önbelleğe alınan kalite tercih ettiğiniz hedef kaliteden yüksekse önbellek kullanılır.</string>
     <string name="cloud_downloads_storage_used">İndirme depolama kullanımı</string>
     <string name="cloud_downloads_storage_summary">%1$d tamamlandı · toplam %2$d</string>
     <string name="cloud_downloads_active_section">Kuyruktaki ve inenler</string>

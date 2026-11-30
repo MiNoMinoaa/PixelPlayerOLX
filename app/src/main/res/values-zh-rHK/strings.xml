@@ -262,7 +262,7 @@
     <string name="playback_cache_disabled">快取功能已關閉</string>
     <string name="playback_cache_limit_value_mb">%1$s MB</string>
     <string name="playback_cache_limit_value_gb">%1$s GB</string>
-    <string name="playback_cache_description">播放時自動快取歌曲，重播秒開省流量，斷網也能播放已快取的歌曲；快取按你設定的音質精確匹配。</string>
+    <string name="playback_cache_description">開啟後播放時會產生快取，快取後再次播放時若快取音質高於你偏好的目標音質，將優先使用快取播放。</string>
 <string name="cloud_downloads_storage_used">下載已用儲存空間</string>
 <string name="cloud_downloads_storage_summary">%1$d 個已完成 · 共 %2$d 個</string>
 <string name="cloud_downloads_downloading_section">下載中</string>

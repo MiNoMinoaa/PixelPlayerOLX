@@ -272,7 +272,7 @@
     <string name="playback_cache_disabled">Cache disabled</string>
     <string name="playback_cache_limit_value_mb">%1$s MB</string>
     <string name="playback_cache_limit_value_gb">%1$s GB</string>
-    <string name="playback_cache_description">Songs are cached while streaming, so replays start instantly and already-cached songs keep playing offline. Cached data is matched to your preferred quality.</string>
+    <string name="playback_cache_description">When enabled, songs are cached while playing. On replay, if the cached quality is higher than your preferred target quality, the cached version is used first.</string>
     <string name="cloud_downloads_storage_used">Download storage used</string>
     <string name="cloud_downloads_storage_summary">%1$d completed · %2$d total</string>
     <string name="cloud_downloads_downloading_section">Downloading</string>

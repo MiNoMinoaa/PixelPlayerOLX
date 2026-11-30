@@ -269,7 +269,7 @@
     <string name="playback_cache_disabled">缓存功能已关闭</string>
     <string name="playback_cache_limit_value_mb">%1$s MB</string>
     <string name="playback_cache_limit_value_gb">%1$s GB</string>
-    <string name="playback_cache_description">播放时自动缓存歌曲，重播秒开省流量，断网也能播放已缓存的歌曲；缓存按你设定的音质精确匹配。</string>
+    <string name="playback_cache_description">开启后播放时会产生缓存，缓存后再次播放时若缓存音质高于你偏好的目标音质，将优先使用缓存播放。</string>
 <string name="cloud_downloads_storage_used">下载已用存储空间</string>
 <string name="cloud_downloads_storage_summary">%1$d 个已完成 · 共 %2$d 个</string>
 <string name="cloud_downloads_downloading_section">下载中</string>
