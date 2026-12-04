@@ -214,12 +214,12 @@
     <string name="setcat_show_queue_history_subtitle">在队列中展示已经播放完毕的歌曲</string>
     <string name="setcat_lx_board_include_queue_title">发现页播包含后续队列</string>
     <string name="setcat_lx_board_include_queue_subtitle">开启后，在发现页点击歌曲会把当前榜单整个列表加入播放队列并从点击的歌曲开始播放；关闭则仅播放点击的单曲。</string>
-    <string name="setcat_lx_board_show_shuffle_fab_title">显示发现页随机播放按钮</string>
-    <string name="setcat_lx_board_show_shuffle_fab_subtitle">关闭后，发现页左下角的随机播放悬浮按钮将不再显示。</string>
-    <string name="setcat_lx_board_show_play_all_fab_title">显示发现页播放全部按钮</string>
-    <string name="setcat_lx_board_show_play_all_fab_subtitle">关闭后，发现页左下角的播放全部悬浮按钮将不再显示。</string>
-    <string name="setcat_lx_discover_show_sort_fab_title">显示发现页排序按钮</string>
-    <string name="setcat_lx_discover_show_sort_fab_subtitle">开启后，发现页左下角会显示排序悬浮按钮；关闭后不再显示。</string>
+    <string name="setcat_lx_board_show_shuffle_fab_title">在线功能页显示随机播放按钮</string>
+    <string name="setcat_lx_board_show_shuffle_fab_subtitle">关闭后，在线页左下角的随机播放按钮将不再显示。</string>
+    <string name="setcat_lx_board_show_play_all_fab_title">在线功能页显示播放全部按钮</string>
+    <string name="setcat_lx_board_show_play_all_fab_subtitle">关闭后，在线页左下角的播放全部按钮将不再显示。</string>
+    <string name="setcat_lx_discover_show_sort_fab_title">在线功能页显示排序按钮</string>
+    <string name="setcat_lx_discover_show_sort_fab_subtitle">关闭后，在线页左下角的排序按钮将不再显示。</string>
 
     <string name="setcat_folders">文件夹</string>
     <string name="setcat_folder_back_gesture_title">返回键优先操作文件夹</string>

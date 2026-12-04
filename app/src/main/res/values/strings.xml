@@ -208,6 +208,13 @@
     <string name="sleep_timer_ui_set_custom_duration">Set custom duration</string>
     <string name="sleep_timer_ui_play_count_label">Play count: %1$s</string>
     <string name="sleep_timer_ui_play_count_one_time">1 time</string>
+    <string name="setcat_exit_timer_title">Exit timer</string>
+    <string name="setcat_exit_timer_minutes">Timer</string>
+    <string name="setcat_exit_timer_off">Off</string>
+    <string name="setcat_exit_timer_end_of_track_title">Exit when the current song finishes</string>
+    <string name="setcat_exit_timer_end_of_track_subtitle">When the timer ends, keep playing until the current track finishes</string>
+    <string name="setcat_exit_timer_custom_hint">Custom duration, minutes</string>
+    <string name="setcat_exit_timer_custom_apply">Apply</string>
     <string name="cd_switch_on">Switch on</string>
     <string name="ui_format_percent_d">%1$d%%</string>
     <string name="backup_manifest_schema_v">v%1$d</string>
@@ -285,6 +292,7 @@
     <string name="download_max_threads_value">%1$d threads</string>
     <string name="cloud_downloads_unknown_track">Unknown track</string>
     <string name="cloud_downloads_downloaded_size">Downloaded · %1$s</string>
+    <string name="cloud_downloads_provider_quality">%1$s · %2$s</string>
     <string name="cloud_downloads_failed_fallback">Download failed</string>
     <string name="cloud_downloads_empty_title">No offline downloads</string>
     <string name="cloud_downloads_empty_subtitle">Cloud tracks you download will appear here.</string>
@@ -449,6 +457,7 @@
     <string name="lx_download_estimated_size_approx">~%1$s (estimated)</string>
     <string name="lx_desc_download">Download</string>
     <string name="lx_msg_download_downgraded">%1$s is not available from this source. Downloaded with the actual quality %2$s.</string>
+<string name="lx_msg_download_completed">%1$s · %2$s · Download complete</string>
     <string name="lx_source_netease">Netease Music</string>
     <string name="lx_source_kuwo">Kuwo Music</string>
     <string name="lx_source_qq">QQ Music</string>

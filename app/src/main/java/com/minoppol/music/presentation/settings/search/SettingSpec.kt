@@ -26,14 +26,17 @@ data class SettingSpec(
     val keywordsStatic: List<String> = emptyList(),
     val getValue: ((SettingsUiState) -> Boolean)? = null,
     val onToggle: ((SettingsViewModel, Boolean) -> Unit)? = null,
-    val onAction: ((NavController) -> Unit)? = null
+    val onAction: ((NavController) -> Unit)? = null,
+    val subtitleProvider: ((state: SettingsUiState, context: android.content.Context) -> String?)? = null
 ) {
     fun getTitle(context: android.content.Context): String {
         return titleStatic ?: titleRes?.let { context.getString(it) } ?: ""
     }
 
-    fun getSubtitle(context: android.content.Context): String? {
-        return subtitleStatic ?: subtitleRes?.let { context.getString(it) }
+    fun getSubtitle(context: android.content.Context, state: SettingsUiState? = null): String? {
+        return subtitleStatic
+            ?: state?.let { subtitleProvider?.invoke(it, context) }
+            ?: subtitleRes?.let { context.getString(it) }
     }
 
     fun createNavigationRoute(): String {

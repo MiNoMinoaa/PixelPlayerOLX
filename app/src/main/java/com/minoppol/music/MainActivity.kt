@@ -4,9 +4,11 @@ import com.minoppol.music.presentation.navigation.navigateSafely
 import com.minoppol.music.presentation.navigation.navigateToTopLevelSafely
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.content.res.Configuration
 import android.os.LocaleList
@@ -118,6 +120,7 @@ import com.minoppol.music.data.preferences.NavBarStyle
 import com.minoppol.music.data.preferences.sanitizeNavBarCornerRadius
 import com.minoppol.music.data.preferences.ThemePreferencesRepository
 import com.minoppol.music.data.preferences.UserPreferencesRepository
+import androidx.core.content.ContextCompat
 import com.minoppol.music.data.service.MusicService
 import com.minoppol.music.data.worker.SyncManager
 import com.minoppol.music.data.worker.SyncProgress
@@ -200,6 +203,7 @@ class MainActivity : ComponentActivity() {
     lateinit var syncManager: SyncManager
     private val _pendingPlaylistNavigation = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     private val _pendingShuffleAll = kotlinx.coroutines.flow.MutableStateFlow(false)
+    private lateinit var exitTimerFiredReceiver: BroadcastReceiver
 
     private val requestAllFilesAccessLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { _ ->
     }
@@ -264,6 +268,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+
+        exitTimerFiredReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                finishAndRemoveTask()
+            }
+        }
+        ContextCompat.registerReceiver(
+            this,
+            exitTimerFiredReceiver,
+            IntentFilter(MusicService.ACTION_EXIT_TIMER_FIRED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         splashScreen.setKeepOnScreenCondition { false }
 
@@ -495,6 +511,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        runCatching { unregisterReceiver(exitTimerFiredReceiver) }
     }
 
     private fun handleIntent(intent: Intent?) {

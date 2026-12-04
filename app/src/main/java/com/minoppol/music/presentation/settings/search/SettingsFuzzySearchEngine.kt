@@ -12,7 +12,8 @@ object SettingsFuzzySearchEngine {
     fun search(
         context: Context,
         query: String,
-        registry: List<SettingSpec>
+        registry: List<SettingSpec>,
+        uiState: com.minoppol.music.presentation.viewmodel.SettingsUiState? = null
     ): List<SearchResultSection> {
         val rawQuery = query.trim()
         if (rawQuery.isBlank()) return emptyList()
@@ -22,7 +23,7 @@ object SettingsFuzzySearchEngine {
 
         val scoredResults = registry.mapNotNull { spec ->
             val title = spec.getTitle(context)
-            val subtitle = spec.getSubtitle(context) ?: ""
+            val subtitle = spec.getSubtitle(context, uiState) ?: ""
             val categoryTitle = runCatching { context.getString(spec.category.titleRes) }.getOrDefault("")
 
             val keywordStrings = spec.keywordsRes.mapNotNull { id ->

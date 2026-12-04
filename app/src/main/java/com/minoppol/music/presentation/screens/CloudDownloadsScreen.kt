@@ -506,8 +506,15 @@ private fun DownloadItemCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                val providerName = download.provider.replaceFirstChar { it.uppercase() }
                 Text(
-                    text = download.provider.replaceFirstChar { it.uppercase() },
+                    text = download.quality?.let { quality ->
+                        stringResource(
+                            R.string.cloud_downloads_provider_quality,
+                            providerName,
+                            quality
+                        )
+                    } ?: providerName,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1

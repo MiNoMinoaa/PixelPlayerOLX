@@ -3,6 +3,7 @@ package com.minoppol.music.data.service
 import com.minoppol.music.ReleaseTree
 import android.app.BackgroundServiceStartNotAllowedException
 import android.app.ForegroundServiceStartNotAllowedException
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -70,6 +71,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -274,6 +276,12 @@ class MusicService : MediaSessionService() {
         PlaybackSnapshotItemCache<PlaybackQueueItemSnapshot>()
     private var isRestoringPlaybackSnapshot = false
     private var isPlaybackUnloadInProgress = false
+    private var exitTimerMinutes: Int = 0
+    private var exitTimerEndOfTrack: Boolean = false
+    private var exitTimerTriggerAt: Long = 0L
+    private var exitTimerPendingEndOfTrack: Boolean = false
+    private var exitTimerCountdownJob: Job? = null
+    @Volatile private var hasConsumedStartupExitTimer = false
     private val audioManager by lazy {
         getSystemService(Context.AUDIO_SERVICE) as AudioManager
     }
@@ -289,6 +297,9 @@ class MusicService : MediaSessionService() {
         private const val IDLE_FOREGROUND_GUARD_MS = 60_000L
         const val NOTIFICATION_ID = 101
         const val ACTION_SLEEP_TIMER_EXPIRED = "com.minoppol.music.ACTION_SLEEP_TIMER_EXPIRED"
+        const val ACTION_EXIT_TIMER_EXPIRED = "com.minoppol.music.ACTION_EXIT_TIMER_EXPIRED"
+        const val ACTION_EXIT_TIMER_FIRED = "com.minoppol.music.ACTION_EXIT_TIMER_FIRED"
+        private const val EXIT_TIMER_ALARM_REQUEST_CODE = 2101
         const val EXTRA_FORCE_FOREGROUND_ON_START =
             "com.minoppol.music.extra.FORCE_FOREGROUND_ON_START"
         private const val PLAYBACK_SNAPSHOT_DEBOUNCE_MS = 1500L
@@ -521,6 +532,26 @@ class MusicService : MediaSessionService() {
             engine.activeAudioSessionId.collect { sessionId ->
                 externalAudioEffectSession.open(sessionId)
             }
+        }
+
+        serviceScope.launch {
+            combine(
+                userPreferencesRepository.exitTimerMinutesFlow,
+                userPreferencesRepository.exitTimerEndOfTrackFlow
+            ) { minutes, endOfTrack -> minutes to endOfTrack }
+                .collect { (minutes, endOfTrack) ->
+                    if (hasConsumedStartupExitTimer) {
+                        applyExitTimer(minutes, endOfTrack)
+                    } else {
+                        hasConsumedStartupExitTimer = true
+                        if (minutes > 0 || endOfTrack) {
+                            appScope.launch {
+                                userPreferencesRepository.setExitTimerMinutes(0)
+                                userPreferencesRepository.setExitTimerEndOfTrack(false)
+                            }
+                        }
+                    }
+                }
         }
 
         serviceScope.launch {
@@ -1217,7 +1248,9 @@ class MusicService : MediaSessionService() {
                 PlayerActions.FAVORITE,
                 PlayerActions.PLAY_FROM_QUEUE,
                 PlayerActions.SHUFFLE,
-                PlayerActions.REPEAT -> true
+                PlayerActions.REPEAT,
+                ACTION_SLEEP_TIMER_EXPIRED,
+                ACTION_EXIT_TIMER_EXPIRED -> true
                 else -> false
             }
         if (needsTemporaryForeground && !startedTemporaryForegroundInOnCreate) {
@@ -1293,6 +1326,10 @@ class MusicService : MediaSessionService() {
                 ACTION_SLEEP_TIMER_EXPIRED -> {
                     Timber.tag(TAG).d("Sleep timer expired action received. Pausing player.")
                     playbackTimerController.onDurationSleepTimerExpired()
+                }
+                ACTION_EXIT_TIMER_EXPIRED -> {
+                    Timber.tag(TAG).d("Exit timer expired action received.")
+                    onExitTimerExpired()
                 }
             }
         }
@@ -1522,6 +1559,9 @@ class MusicService : MediaSessionService() {
                 }
 
                 playbackTimerController.clearEndOfTrackTimer()
+                if (exitTimerPendingEndOfTrack || (exitTimerEndOfTrack && exitTimerMinutes <= 0)) {
+                    performExit()
+                }
                 reportNavidromePlayback("stopped")
                 stopNavidromePlaybackReporting()
             } else {
@@ -1615,6 +1655,9 @@ class MusicService : MediaSessionService() {
             }
 
             playbackTimerController.handleMediaItemTransition(mediaItem, reason)
+            if ((exitTimerPendingEndOfTrack || (exitTimerEndOfTrack && exitTimerMinutes <= 0)) && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+                performExit()
+            }
             replayGainProcessor.apply(mediaSession?.player?.currentMediaItem)
             val player = engine.masterPlayer
             val nextIndex = player.nextMediaItemIndex
@@ -2638,6 +2681,89 @@ class MusicService : MediaSessionService() {
             reason = "notification_close_button",
             preservePlaybackSnapshot = false
         )
+    }
+
+    private fun exitTimerPendingIntent(): PendingIntent {
+        val intent = Intent(this, SleepTimerReceiver::class.java).apply {
+            action = ACTION_EXIT_TIMER_EXPIRED
+            setPackage(packageName)
+        }
+        return PendingIntent.getBroadcast(
+            this,
+            EXIT_TIMER_ALARM_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun scheduleExitTimerAlarm(endTimeMillis: Long) {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pendingIntent = exitTimerPendingIntent()
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endTimeMillis, pendingIntent)
+            } else {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endTimeMillis, pendingIntent)
+            }
+        } catch (e: SecurityException) {
+            alarmManager.set(AlarmManager.RTC_WAKEUP, endTimeMillis, pendingIntent)
+        }
+    }
+
+    private fun cancelExitTimerAlarm() {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarmManager.cancel(exitTimerPendingIntent())
+    }
+
+    private fun applyExitTimer(minutes: Int, endOfTrack: Boolean) {
+        exitTimerCountdownJob?.cancel()
+        exitTimerCountdownJob = null
+        if (minutes <= 0 && !endOfTrack) {
+            cancelExitTimerAlarm()
+            exitTimerEndOfTrack = false
+            exitTimerTriggerAt = 0L
+            return
+        }
+        exitTimerMinutes = minutes
+        exitTimerEndOfTrack = endOfTrack
+        exitTimerTriggerAt = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
+        if (minutes > 0) {
+            scheduleExitTimerAlarm(exitTimerTriggerAt)
+            val delayMillis = minutes * 60_000L
+            exitTimerCountdownJob = serviceScope.launch {
+                delay(delayMillis)
+                onExitTimerExpired()
+            }
+        } else {
+            cancelExitTimerAlarm()
+        }
+        Timber.tag(TAG).d("Exit timer armed: minutes=%d endOfTrack=%b", minutes, endOfTrack)
+    }
+
+    private fun onExitTimerExpired() {
+        if (exitTimerTriggerAt == 0L) return
+        exitTimerTriggerAt = 0L
+        if (exitTimerEndOfTrack && isPlaybackOngoing()) {
+            exitTimerPendingEndOfTrack = true
+            return
+        }
+        performExit()
+    }
+
+    private fun performExit() {
+        exitTimerCountdownJob?.cancel()
+        exitTimerCountdownJob = null
+        exitTimerPendingEndOfTrack = false
+        exitTimerEndOfTrack = false
+        exitTimerMinutes = 0
+        exitTimerTriggerAt = 0L
+        cancelExitTimerAlarm()
+        appScope.launch {
+            userPreferencesRepository.setExitTimerMinutes(0)
+            userPreferencesRepository.setExitTimerEndOfTrack(false)
+        }
+        sendBroadcast(Intent(ACTION_EXIT_TIMER_FIRED).setPackage(packageName))
+        stopPlaybackAndUnload(reason = "exit_timer", preservePlaybackSnapshot = true)
     }
 
     private fun stopPlaybackAndUnload(

@@ -205,6 +205,13 @@
 <string name="sleep_timer_ui_set_custom_duration">設置自定義時長</string>
 <string name="sleep_timer_ui_play_count_label">播放次數：%1$s</string>
 <string name="sleep_timer_ui_play_count_one_time">1次</string>
+<string name="setcat_exit_timer_title">定時退出</string>
+<string name="setcat_exit_timer_minutes">定時</string>
+<string name="setcat_exit_timer_off">關閉</string>
+<string name="setcat_exit_timer_end_of_track_title">當前歌曲播放結束後退出</string>
+<string name="setcat_exit_timer_end_of_track_subtitle">定時時間到後，等目前歌曲播放完畢再退出</string>
+<string name="setcat_exit_timer_custom_hint">自訂時長，分鐘</string>
+<string name="setcat_exit_timer_custom_apply">套用</string>
 <string name="cd_switch_on">開啟</string>
 <string name="ui_format_percent_d">%1$d%%</string>
 <string name="backup_manifest_schema_v">版本 %1$d</string>
@@ -275,6 +282,7 @@
 <string name="download_max_threads_value">%1$d 線程</string>
 <string name="cloud_downloads_unknown_track">未知曲目</string>
 <string name="cloud_downloads_downloaded_size">已下載 · %1$s</string>
+<string name="cloud_downloads_provider_quality">%1$s · %2$s</string>
 <string name="cloud_downloads_failed_fallback">下載失敗</string>
 <string name="cloud_downloads_empty_title">沒有下載內容</string>
 <string name="cloud_downloads_empty_subtitle">您下載的內容將顯示在此處</string>
@@ -393,6 +401,7 @@
 <string name="lx_download_estimated_size_approx">約 %1$s（估值）</string>
 <string name="lx_desc_download">下載</string>
 <string name="lx_msg_download_downgraded">目前音源未提供%1$s，已按實際音質%2$s下載</string>
+<string name="lx_msg_download_completed">%1$s · %2$s · 下載完成</string>
 <string name="lx_source_netease">網易雲音樂</string>
 <string name="lx_source_kuwo">酷我音樂</string>
 <string name="lx_source_qq">QQ音樂</string>

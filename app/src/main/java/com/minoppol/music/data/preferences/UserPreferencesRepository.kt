@@ -168,6 +168,8 @@ constructor(
         val APP_FONT_CUSTOM_URI_LEGACY = stringPreferencesKey("app_font_custom_uri")
         val HI_FI_MODE_ENABLED = booleanPreferencesKey("hi_fi_mode_enabled")
         val CROSSFADE_DURATION = intPreferencesKey("crossfade_duration")
+        val EXIT_TIMER_MINUTES = intPreferencesKey("exit_timer_minutes")
+        val EXIT_TIMER_END_OF_TRACK = booleanPreferencesKey("exit_timer_end_of_track")
         val PLAYBACK_SPEED = androidx.datastore.preferences.core.floatPreferencesKey("playback_speed")
         val CUSTOM_GENRES = androidx.datastore.preferences.core.stringSetPreferencesKey("custom_genres")
         val CUSTOM_GENRE_ICONS = stringPreferencesKey("custom_genre_icons")
@@ -355,6 +357,28 @@ constructor(
     suspend fun setCrossfadeDuration(duration: Int) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.CROSSFADE_DURATION] = duration.coerceIn(1000, 12000)
+        }
+    }
+
+    val exitTimerMinutesFlow: Flow<Int> =
+        dataStore.data.map { preferences ->
+            (preferences[PreferencesKeys.EXIT_TIMER_MINUTES] ?: 0).coerceIn(0, 720)
+        }
+
+    suspend fun setExitTimerMinutes(minutes: Int) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.EXIT_TIMER_MINUTES] = minutes.coerceIn(0, 720)
+        }
+    }
+
+    val exitTimerEndOfTrackFlow: Flow<Boolean> =
+        dataStore.data.map { preferences ->
+            preferences[PreferencesKeys.EXIT_TIMER_END_OF_TRACK] ?: false
+        }
+
+    suspend fun setExitTimerEndOfTrack(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.EXIT_TIMER_END_OF_TRACK] = enabled
         }
     }
 

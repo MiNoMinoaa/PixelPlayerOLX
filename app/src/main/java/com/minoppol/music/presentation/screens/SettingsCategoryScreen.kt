@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -99,8 +100,13 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -124,8 +130,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -443,7 +453,7 @@ fun SettingsCategoryScreen(
             Modifier.nestedScroll(nestedScrollConnection).fillMaxSize()
     ) {
         val currentTopBarHeightDp = with(density) { topBarHeight.value.toDp() }
-        
+
         LazyColumn(
             state = lazyListState,
             modifier = Modifier.fillMaxSize(),
@@ -452,7 +462,16 @@ fun SettingsCategoryScreen(
                 start = 16.dp,
                 end = 16.dp,
                 bottom = MiniPlayerHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
-            )
+            ).let { base ->
+                val imeBottomDp = with(density) { WindowInsets.ime.getBottom(this).toDp() }
+                val keyboardExtra = (imeBottomDp - WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()).coerceAtLeast(0.dp)
+                PaddingValues(
+                    top = base.calculateTopPadding(),
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = base.calculateBottomPadding() + keyboardExtra
+                )
+            }
         ) {
             item {
                Column(
@@ -1170,6 +1189,25 @@ fun SettingsCategoryScreen(
                                     modifier = Modifier.settingHighlight("item_playback_lx_discover_show_sort_fab", highlightKey)
                                 )
                             }
+
+                            ExitTimerSection(
+                                onRevealAboveKeyboard = { bounds, ime ->
+                                    val info = lazyListState.layoutInfo
+                                    val rowBottomInList = bounds.bottom - info.viewportStartOffset
+                                    val keyboardTopInList = info.viewportEndOffset - ime
+                                    val overshoot = rowBottomInList - keyboardTopInList
+                                    if (overshoot > 0f) {
+                                        val current = lazyListState.firstVisibleItemScrollOffset
+                                        val target = (current + overshoot).toInt() + 24
+                                        coroutineScope.launch { lazyListState.scrollToItem(0, target) }
+                                    }
+                                },
+                                minutes = uiState.exitTimerMinutes,
+                                endOfTrack = uiState.exitTimerEndOfTrack,
+                                onMinutesChange = { settingsViewModel.setExitTimerMinutes(it) },
+                                onEndOfTrackChange = { settingsViewModel.setExitTimerEndOfTrack(it) },
+                                highlightKey = highlightKey
+                            )
 
                             SettingsSubsection(title = stringResource(R.string.setcat_lyrics_title)) {
                                 SettingsItem(
@@ -3110,6 +3148,103 @@ private fun BackupPasswordPromptDialog(
             }
         }
     )
+}
+
+@Composable
+private fun ExitTimerSection(
+    minutes: Int,
+    endOfTrack: Boolean,
+    onMinutesChange: (Int) -> Unit,
+    onEndOfTrackChange: (Boolean) -> Unit,
+    highlightKey: String?,
+    onRevealAboveKeyboard: (Rect, Int) -> Unit
+) {
+    val steps = remember { listOf(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60) }
+    val sliderIndex = steps.indexOfFirst { it >= minutes }.let { if (it < 0) steps.size - 1 else it }
+    val customInput = remember { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    var customInputFocused by remember { mutableStateOf(false) }
+    var inputBounds by remember { mutableStateOf(Rect.Zero) }
+    val imeBottomPx = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(customInputFocused, imeBottomPx) {
+        if (customInputFocused) {
+            onRevealAboveKeyboard(inputBounds, imeBottomPx)
+        }
+    }
+    val offText = stringResource(R.string.setcat_exit_timer_off)
+    val minutesText = stringResource(R.string.sleep_timer_n_minutes_format, minutes)
+    val applyCustom: (String) -> Unit = { raw ->
+        val parsed = raw.trim().toIntOrNull()
+        if (parsed != null && parsed in 1..720) {
+            onMinutesChange(parsed)
+        }
+        customInput.value = ""
+        focus.clearFocus()
+    }
+    SettingsSubsection(title = stringResource(R.string.setcat_exit_timer_title)) {
+        SliderSettingsItem(
+            label = stringResource(R.string.setcat_exit_timer_minutes),
+            value = sliderIndex.toFloat(),
+            valueRange = 0f..(steps.size - 1).toFloat(),
+            steps = steps.size - 2,
+            onValueChange = { value -> onMinutesChange(steps[value.toInt().coerceIn(0, steps.size - 1)]) },
+            valueText = { if (minutes == 0) offText else minutesText },
+            modifier = Modifier.settingHighlight("item_playback_exit_timer", highlightKey)
+        )
+        SwitchSettingItem(
+            title = stringResource(R.string.setcat_exit_timer_end_of_track_title),
+            subtitle = stringResource(R.string.setcat_exit_timer_end_of_track_subtitle),
+            checked = endOfTrack,
+            onCheckedChange = onEndOfTrackChange,
+            leadingIcon = { Icon(painterResource(R.drawable.rounded_timer_24), null, tint = MaterialTheme.colorScheme.secondary) },
+            modifier = Modifier.settingHighlight("item_playback_exit_timer_end_of_track", highlightKey)
+        )
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp, bottomStart = 24.dp, bottomEnd = 24.dp))
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = customInput.value,
+                    onValueChange = { raw -> customInput.value = raw.filter { it.isDigit() }.take(3) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .onFocusChanged { customInputFocused = it.isFocused }
+                        .onGloballyPositioned { inputBounds = it.boundsInWindow() },
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.setcat_exit_timer_custom_hint)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { applyCustom(customInput.value) }),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        unfocusedBorderColor = Color.Transparent,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+                FilledTonalButton(
+                    onClick = { applyCustom(customInput.value) },
+                    enabled = customInput.value.isNotBlank()
+                ) {
+                    Text(stringResource(R.string.setcat_exit_timer_custom_apply))
+                }
+            }
+        }
+    }
+    LaunchedEffect(minutes) {
+        if (minutes > 0 && minutes !in steps) {
+            customInput.value = minutes.toString()
+        }
+    }
 }
 
 @Composable

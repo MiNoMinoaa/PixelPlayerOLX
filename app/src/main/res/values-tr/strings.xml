@@ -190,6 +190,13 @@
     <string name="sleep_timer_ui_end_of_current_track">Mevcut parçanın sonunda</string>
     <string name="sleep_timer_ui_play_count_label">Çalma sayısı: %1$s</string>
     <string name="sleep_timer_ui_play_count_one_time">1 kez</string>
+    <string name="setcat_exit_timer_title">Çıkış zamanlayıcısı</string>
+    <string name="setcat_exit_timer_minutes">Zamanlayıcı</string>
+    <string name="setcat_exit_timer_off">Kapalı</string>
+    <string name="setcat_exit_timer_end_of_track_title">Geçerli şarkı bittiğinde çık</string>
+    <string name="setcat_exit_timer_end_of_track_subtitle">Süre dolduğunda, geçerli parça bitene kadar çalmaya devam et</string>
+    <string name="setcat_exit_timer_custom_hint">Özel süre, dakika</string>
+    <string name="setcat_exit_timer_custom_apply">Uygula</string>
     <string name="sleep_timer_ui_set_custom_duration">Özel süre ayarla</string>
     <string name="sleep_timer_ui_slider_label_timer">Zamanlayıcı</string>
     <string name="sleep_timer_ui_title">Uyku zamanlayıcısı</string>
@@ -241,6 +248,7 @@
     <string name="cloud_downloads_section_count">%1$s · %2$d</string>
     <string name="cloud_downloads_unknown_track">Bilinmeyen parça</string>
     <string name="cloud_downloads_downloaded_size">İndirildi · %1$s</string>
+    <string name="cloud_downloads_provider_quality">%1$s · %2$s</string>
     <string name="cloud_downloads_failed_fallback">İndirme başarısız oldu</string>
     <string name="cloud_downloads_empty_title">Çevrimdışı indirme yok</string>
     <string name="cloud_downloads_empty_subtitle">İndirdiğiniz bulut parçaları burada görünür.</string>

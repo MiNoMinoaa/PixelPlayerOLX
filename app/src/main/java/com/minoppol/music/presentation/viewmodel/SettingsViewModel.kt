@@ -83,6 +83,8 @@ data class SettingsUiState(
     val libraryNavigationMode: String = LibraryNavigationMode.TAB_ROW,
     val launchTab: String = LaunchTab.HOME,
     val keepPlayingInBackground: Boolean = true,
+    val exitTimerMinutes: Int = 0,
+    val exitTimerEndOfTrack: Boolean = false,
     val keepScreenAwakeWhilePlaying: Boolean = false,
     val autoplayOnSkip: Boolean = true,
     val previousButtonBehavior: PreviousButtonBehavior = PreviousButtonBehavior.DEFAULT,
@@ -456,6 +458,18 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferencesRepository.keepScreenAwakeWhilePlayingFlow.collect { enabled ->
                 _uiState.update { it.copy(keepScreenAwakeWhilePlaying = enabled) }
+            }
+        }
+
+        viewModelScope.launch {
+            userPreferencesRepository.exitTimerMinutesFlow.collect { minutes ->
+                _uiState.update { it.copy(exitTimerMinutes = minutes) }
+            }
+        }
+
+        viewModelScope.launch {
+            userPreferencesRepository.exitTimerEndOfTrackFlow.collect { enabled ->
+                _uiState.update { it.copy(exitTimerEndOfTrack = enabled) }
             }
         }
 
@@ -863,6 +877,18 @@ class SettingsViewModel @Inject constructor(
     fun setKeepPlayingInBackground(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setKeepPlayingInBackground(enabled)
+        }
+    }
+
+    fun setExitTimerMinutes(minutes: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setExitTimerMinutes(minutes)
+        }
+    }
+
+    fun setExitTimerEndOfTrack(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setExitTimerEndOfTrack(enabled)
         }
     }
 

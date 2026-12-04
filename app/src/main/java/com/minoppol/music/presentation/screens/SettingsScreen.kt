@@ -213,9 +213,14 @@ fun SettingsScreen(
         }
     }
 
-    val searchResults = remember(searchQuery) {
+    val searchResults = remember(
+        searchQuery,
+        uiState.appFontFamily,
+        uiState.appFontCustomDisplayName,
+        uiState.appFontCustomFile
+    ) {
         if (searchQuery.isNotBlank()) {
-            SettingsFuzzySearchEngine.search(context, searchQuery, SettingsRegistry.allSettings)
+            SettingsFuzzySearchEngine.search(context, searchQuery, SettingsRegistry.allSettings, uiState)
         } else {
             emptyList()
         }

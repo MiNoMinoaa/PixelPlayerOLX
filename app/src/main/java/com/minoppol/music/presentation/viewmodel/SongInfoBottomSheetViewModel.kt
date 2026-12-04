@@ -9,6 +9,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.provider.MediaStore
 import android.provider.Settings
+import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -114,7 +115,18 @@ class SongInfoBottomSheetViewModel @Inject constructor(
                 when (download?.status) {
                     OfflineDownloadStatus.COMPLETE -> {
                         val actual = download.quality
+                        val title = pendingLxSongTitle ?: ""
+                        pendingLxSongTitle = null
                         pendingLxRequest = null
+                        Toast.makeText(
+                            appContext,
+                            appContext.getString(
+                                R.string.lx_msg_download_completed,
+                                title,
+                                appContext.getString(qualityLabelRes(actual ?: pending.second))
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
                         if (actual != null && isQualityDowngrade(pending.second, actual)) {
                             _toastEvents.tryEmit(
                                 appContext.getString(
@@ -127,6 +139,7 @@ class SongInfoBottomSheetViewModel @Inject constructor(
                         this@launch.cancel()
                     }
                     OfflineDownloadStatus.FAILED -> {
+                        pendingLxSongTitle = null
                         pendingLxRequest = null
                         this@launch.cancel()
                     }
@@ -197,6 +210,7 @@ class SongInfoBottomSheetViewModel @Inject constructor(
     private var probeJob: Job? = null
 
     private var pendingLxRequest: Pair<String, String>? = null
+    private var pendingLxSongTitle: String? = null
     private var pendingWatchJob: Job? = null
 
     private fun qualityLabelRes(quality: String): Int = when (quality) {
@@ -295,6 +309,7 @@ class SongInfoBottomSheetViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { lxMusicRepository.persistLxSong(lxSong) }
             pendingLxRequest = song.contentUriString to quality
+            pendingLxSongTitle = song.title
             watchPendingLxRequest()
             val scripts = lxMusicRepository.activeRuntimeScriptPathsOrdered(lxSong.source)
             cloudOfflineRepository.enqueue(song, quality, assetPath, scripts)

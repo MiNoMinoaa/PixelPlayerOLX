@@ -294,7 +294,16 @@ object SettingsRegistry {
                     "font", "typeface", "custom font", "ttf",
                     "字体", "字體", "自定义字体", "自訂字體", "系统字体", "系統字體",
                     "Google Sans", "Roboto"
-                )
+                ),
+                subtitleProvider = { state, ctx ->
+                    when (state.appFontFamily) {
+                        com.minoppol.music.data.preferences.AppFontFamily.CUSTOM -> state.appFontCustomDisplayName
+                            ?.let { ctx.getString(R.string.setcat_app_font_desc_custom_named, it) }
+                            ?: ctx.getString(R.string.setcat_app_font_desc_custom)
+                        com.minoppol.music.data.preferences.AppFontFamily.SYSTEM -> ctx.getString(R.string.setcat_app_font_desc_system)
+                        else -> ctx.getString(R.string.setcat_app_font_desc_flex)
+                    }
+                }
             ),
             SettingSpec(
                 id = "appearance_floating_play_pos",
@@ -475,6 +484,23 @@ object SettingsRegistry {
                 keywordsStatic = listOf("headphones", "bluetooth", "resume", "reconnect", "earbuds"),
                 getValue = { it.resumeOnHeadsetReconnect },
                 onToggle = { viewModel, checked -> viewModel.setResumeOnHeadsetReconnect(checked) }
+            ),
+            SettingSpec(
+                id = "playback_exit_timer",
+                itemKey = "item_playback_exit_timer",
+                titleRes = R.string.setcat_exit_timer_title,
+                subtitleRes = R.string.setcat_exit_timer_custom_hint,
+                category = SettingsCategory.PLAYBACK,
+                subscreenRoute = Screen.SettingsCategory.createRoute("playback"),
+                type = SettingType.NAVIGABLE_CARD,
+                keywordsStatic = listOf("exit", "quit", "timer", "shutdown", "sleep", "退出", "定时退出", "定時退出", "定時", "自动退出"),
+                subtitleProvider = { state, context ->
+                    if (state.exitTimerMinutes > 0) {
+                        context.getString(R.string.sleep_timer_n_minutes_format, state.exitTimerMinutes)
+                    } else {
+                        context.getString(R.string.setcat_exit_timer_off)
+                    }
+                }
             ),
             SettingSpec(
                 id = "playback_crossfade",
