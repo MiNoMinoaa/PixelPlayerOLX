@@ -371,4 +371,9 @@
     <string name="presentation_batch_g_topbar_build_stable">Kararlı</string>
     <string name="presentation_batch_g_topbar_cd_changelog">Değişiklik Günlüğü</string>
     <string name="presentation_batch_g_yes">Evet</string>
+    <string name="player_playback_options_title">Oynatma seçenekleri</string>
+    <string name="player_playback_options_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="player_playback_options_sleep_remaining">Kalan: %1$d dk</string>
+    <string name="player_playback_options_remaining_tracks">%1$d şarkı kaldı</string>
+    <string name="player_playback_options_state_off">Kapalı</string>
 </resources>

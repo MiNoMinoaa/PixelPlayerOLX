@@ -409,4 +409,9 @@
         <item>加入曲库功能（单曲 / 多选）</item>
         <item>轻量运行日志：开发者选项内可手动导出</item>
     </string-array>
+    <string name="player_playback_options_title">播放選項</string>
+    <string name="player_playback_options_sleep_timer">睡眠定時</string>
+    <string name="player_playback_options_sleep_remaining">剩餘 %1$d 分鐘</string>
+    <string name="player_playback_options_remaining_tracks">剩餘 %1$d 首</string>
+    <string name="player_playback_options_state_off">關閉</string>
 </resources>

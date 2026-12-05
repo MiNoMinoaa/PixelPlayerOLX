@@ -51,6 +51,8 @@ class SleepTimerStateHolder @Inject constructor(
     private val _activeTimerDurationMinutes = MutableStateFlow<Int?>(null)
     val activeTimerDurationMinutes: StateFlow<Int?> = _activeTimerDurationMinutes.asStateFlow()
 
+    val sleepTimerEndTimeMillis: StateFlow<Long?> = _sleepTimerEndTimeMillis.asStateFlow()
+
     private val _playCount = MutableStateFlow(1f)
     val playCount: StateFlow<Float> = _playCount.asStateFlow()
 

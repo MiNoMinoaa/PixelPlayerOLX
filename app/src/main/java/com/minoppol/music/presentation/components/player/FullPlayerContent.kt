@@ -129,6 +129,7 @@ import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FormatAlignCenter
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Tune
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.minoppol.music.presentation.viewmodel.AudioBookmarksViewModel
 import androidx.compose.runtime.derivedStateOf
@@ -296,6 +297,13 @@ fun FullPlayerContent(
     val audioOutputStateHolder: AudioOutputStateHolder = hiltViewModel()
     var showAudioOutputSheet by rememberSaveable { mutableStateOf(false) }
     val audioOutputSheetState = rememberModalSheetState()
+    var showPlaybackOptionsSheet by rememberSaveable { mutableStateOf(false) }
+    var showSleepTimerSheet by rememberSaveable { mutableStateOf(false) }
+    val sleepTimerEnd by playerViewModel.sleepTimerEndTimeMillis.collectAsStateWithLifecycle()
+    val sleepTimerEotActive by playerViewModel.isEndOfTrackTimerActive.collectAsStateWithLifecycle()
+    val sleepTimerPlayCount by playerViewModel.playCount.collectAsStateWithLifecycle()
+    val sleepTimerDisplay by playerViewModel.activeTimerValueDisplay.collectAsStateWithLifecycle()
+    val sleepTimerMinutes by playerViewModel.activeTimerDurationMinutes.collectAsStateWithLifecycle()
     val lxMusicViewModel: LxMusicViewModel = hiltViewModel(
         viewModelStoreOwner = LocalContext.current as androidx.activity.ComponentActivity
     )
@@ -456,6 +464,42 @@ fun FullPlayerContent(
                 }
             )
         }
+    }
+
+    if (showPlaybackOptionsSheet) {
+        val freshPlaybackOptionsSheetState = rememberModalSheetState(skipPartiallyExpanded = true)
+        PlaybackOptionsBottomSheet(
+            sheetState = freshPlaybackOptionsSheetState,
+            onDismiss = { showPlaybackOptionsSheet = false },
+            stateHolder = audioOutputStateHolder,
+            sleepTimerEndTimeMillis = sleepTimerEnd,
+            isEndOfTrackTimerActive = sleepTimerEotActive,
+            playCount = sleepTimerPlayCount,
+            onOpenAudioOutput = {
+                showPlaybackOptionsSheet = false
+                showAudioOutputSheet = true
+            },
+            onOpenSleepTimer = {
+                showPlaybackOptionsSheet = false
+                showSleepTimerSheet = true
+            }
+        )
+    }
+
+    if (showSleepTimerSheet) {
+        com.minoppol.music.presentation.components.TimerOptionsBottomSheet(
+            onPlayCounter = { playerViewModel.playCounted(it) },
+            activeTimerValueDisplay = sleepTimerDisplay,
+            activeTimerDurationMinutes = sleepTimerMinutes,
+            playCount = sleepTimerPlayCount,
+            isEndOfTrackTimerActive = sleepTimerEotActive,
+            onDismiss = { showSleepTimerSheet = false },
+            onCancelCountedPlay = { playerViewModel.cancelCountedPlay() },
+            onSetPredefinedTimer = { playerViewModel.setSleepTimer(it) },
+            onSetEndOfTrackTimer = { playerViewModel.setEndOfTrackTimer(it) },
+            onOpenCustomTimePicker = {},
+            onCancelTimer = { playerViewModel.cancelSleepTimer() }
+        )
     }
 
     if (showAudioOutputSheet) {
@@ -943,12 +987,12 @@ fun FullPlayerContent(
                                     .size(42.dp)
                                     .clip(CircleShape)
                                     .background(playerOnAccentColor.copy(alpha = 0.7f))
-                                    .clickable { showAudioOutputSheet = true },
+                                    .clickable { showPlaybackOptionsSheet = true },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Headphones,
-                                    contentDescription = stringResource(R.string.player_audio_output_title),
+                                    imageVector = Icons.Rounded.Tune,
+                                    contentDescription = stringResource(R.string.player_playback_options_title),
                                     tint = playerAccentColor
                                 )
                             }

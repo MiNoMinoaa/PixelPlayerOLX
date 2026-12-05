@@ -428,4 +428,9 @@
     <string name="player_audio_output_unknown_device">未知设备</string>
     <string name="player_audio_output_more_devices">更多设备</string>
     <string name="player_audio_output_more_devices_subtitle">打开系统输出切换器或蓝牙设置</string>
+    <string name="player_playback_options_title">播放选项</string>
+    <string name="player_playback_options_sleep_timer">睡眠定时</string>
+    <string name="player_playback_options_sleep_remaining">剩余 %1$d 分钟</string>
+    <string name="player_playback_options_remaining_tracks">剩余 %1$d 首</string>
+    <string name="player_playback_options_state_off">关闭</string>
 </resources>
