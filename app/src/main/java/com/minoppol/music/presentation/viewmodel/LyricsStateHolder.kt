@@ -182,12 +182,22 @@ class LyricsStateHolder @Inject constructor(
         song: Song,
         forcePickResults: Boolean,
         sourcePreference: LyricsSourcePreference,
-        contextHelper: (Int) -> String
+        contextHelper: (Int) -> String,
+        forceOnlineSearch: Boolean = false
     ) {
         loadingJob?.cancel()
         probeJob?.cancel()
         loadingJob = scope?.launch {
             _searchUiState.value = LyricsSearchUiState.Loading
+
+            if (forceOnlineSearch) {
+                musicRepository.searchRemoteLyrics(song)
+                    .onSuccess { (query, results) ->
+                        setPickResult(query, results)
+                    }
+                    .onFailure { error -> handleError(error) }
+                return@launch
+            }
 
             if (!forcePickResults) {
                 val storedLyrics = withContext(Dispatchers.IO) {

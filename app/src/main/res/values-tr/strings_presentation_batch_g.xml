@@ -376,4 +376,6 @@
     <string name="player_playback_options_sleep_remaining">Kalan: %1$d dk</string>
     <string name="player_playback_options_remaining_tracks">%1$d şarkı kaldı</string>
     <string name="player_playback_options_state_off">Kapalı</string>
+    <string name="player_playback_options_lyrics_rematch">Şarkı sözlerini yeniden eşleştir</string>
+    <string name="player_playback_options_lyrics_rematch_hint">Geçerli şarkı için sözleri ara ve içe aktar</string>
 </resources>

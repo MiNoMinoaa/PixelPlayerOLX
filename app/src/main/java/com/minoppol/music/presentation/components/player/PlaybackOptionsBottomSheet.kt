@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.BottomSheetDefaults
@@ -33,6 +34,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -55,7 +57,9 @@ fun PlaybackOptionsBottomSheet(
     isEndOfTrackTimerActive: Boolean,
     playCount: Float,
     onOpenAudioOutput: () -> Unit,
-    onOpenSleepTimer: () -> Unit
+    onOpenSleepTimer: () -> Unit,
+    onOpenLyricsRematch: () -> Unit,
+    isLyricsIconVector: Boolean = true
 ) {
     val context = LocalContext.current
     val outputs by stateHolder.outputs.collectAsStateWithLifecycle()
@@ -129,6 +133,12 @@ fun PlaybackOptionsBottomSheet(
                 subtitle = sleepSubtitle,
                 onClick = onOpenSleepTimer
             )
+            PlaybackOptionCard(
+                icon = painterResource(R.drawable.rounded_lyrics_24),
+                title = stringResource(R.string.player_playback_options_lyrics_rematch),
+                subtitle = stringResource(R.string.player_playback_options_lyrics_rematch_hint),
+                onClick = onOpenLyricsRematch
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
         }
@@ -137,7 +147,7 @@ fun PlaybackOptionsBottomSheet(
 
 @Composable
 private fun PlaybackOptionCard(
-    icon: ImageVector,
+    icon: Any,
     title: String,
     subtitle: String,
     onClick: () -> Unit
@@ -162,12 +172,20 @@ private fun PlaybackOptionCard(
                     .background(colors.primaryContainer, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = colors.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
+                when (icon) {
+                    is ImageVector -> Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = colors.onPrimaryContainer,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    is androidx.compose.ui.graphics.painter.Painter -> Icon(
+                        painter = icon,
+                        contentDescription = null,
+                        tint = colors.onPrimaryContainer,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(

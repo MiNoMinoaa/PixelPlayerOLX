@@ -287,6 +287,8 @@ Backslash (\) can be used to escape character delimiters.</string>
     <string name="player_playback_options_sleep_remaining">Remaining: %1$d min</string>
     <string name="player_playback_options_remaining_tracks">%1$d tracks left</string>
     <string name="player_playback_options_state_off">Off</string>
+    <string name="player_playback_options_lyrics_rematch">Rematch lyrics</string>
+    <string name="player_playback_options_lyrics_rematch_hint">Search for and import lyrics for the current song</string>
     <string name="presentation_batch_g_changelog_title">Changelog</string>
     <string name="presentation_batch_g_changelog_view_github">View on GitHub</string>
     <string name="presentation_batch_g_presets_saved_title">Saved Presets</string>

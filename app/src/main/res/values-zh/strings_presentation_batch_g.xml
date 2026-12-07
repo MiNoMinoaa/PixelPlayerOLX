@@ -414,4 +414,6 @@
     <string name="player_playback_options_sleep_remaining">剩餘 %1$d 分鐘</string>
     <string name="player_playback_options_remaining_tracks">剩餘 %1$d 首</string>
     <string name="player_playback_options_state_off">關閉</string>
+    <string name="player_playback_options_lyrics_rematch">重新匹配歌詞</string>
+    <string name="player_playback_options_lyrics_rematch_hint">重新搜尋匹配/匯入當前歌曲的歌詞</string>
 </resources>

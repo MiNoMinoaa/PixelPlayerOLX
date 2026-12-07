@@ -354,6 +354,7 @@ fun FullPlayerContent(
     }
 
     var showFetchLyricsDialog by remember { mutableStateOf(false) }
+    var lyricsRematchRequested by remember { mutableStateOf(false) }
     var totalDrag by remember { mutableStateOf(0f) }
 
     val context = LocalContext.current
@@ -446,7 +447,8 @@ fun FullPlayerContent(
                 uiState = lyricsSearchUiState,
                 currentSong = song,
                 onConfirm = { forcePick ->
-                    playerViewModel.fetchLyricsForCurrentSong(forcePick)
+                    playerViewModel.fetchLyricsForCurrentSong(forcePick, lyricsRematchRequested)
+                    lyricsRematchRequested = false
                 },
                 onPickResult = { result ->
                     playerViewModel.acceptLyricsSearchResultForCurrentSong(result)
@@ -457,6 +459,7 @@ fun FullPlayerContent(
                 onNoMatch = { playerViewModel.markLyricsSearchNoMatch() },
                 onDismiss = {
                     showFetchLyricsDialog = false
+                    lyricsRematchRequested = false
                     playerViewModel.resetLyricsSearchState()
                 },
                 onImport = {
@@ -482,6 +485,11 @@ fun FullPlayerContent(
             onOpenSleepTimer = {
                 showPlaybackOptionsSheet = false
                 showSleepTimerSheet = true
+            },
+            onOpenLyricsRematch = {
+                showPlaybackOptionsSheet = false
+                lyricsRematchRequested = true
+                showFetchLyricsDialog = true
             }
         )
     }
@@ -539,6 +547,7 @@ fun FullPlayerContent(
             is LyricsSearchUiState.Success -> {
                 if (showFetchLyricsDialog) {
                     showFetchLyricsDialog = false
+                    lyricsRematchRequested = false
                     showLyricsSheet = true
                     playerViewModel.resetLyricsSearchState()
                 }

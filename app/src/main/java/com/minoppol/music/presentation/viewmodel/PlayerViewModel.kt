@@ -5728,11 +5728,11 @@ class PlayerViewModel @Inject constructor(
     /**
      * Fetches the lyrics for the current song from the remote service.
      */
-    fun fetchLyricsForCurrentSong(forcePickResults: Boolean = false) {
+    fun fetchLyricsForCurrentSong(forcePickResults: Boolean = false, forceOnlineSearch: Boolean = false) {
         val currentSong = stablePlayerState.value.currentSong ?: return
-        lyricsStateHolder.fetchLyricsForSong(currentSong, forcePickResults, lyricsSourcePreference.value) { resId ->
+        lyricsStateHolder.fetchLyricsForSong(currentSong, forcePickResults, lyricsSourcePreference.value, { resId ->
             context.getString(resId)
-        }
+        }, forceOnlineSearch)
     }
 
     /**

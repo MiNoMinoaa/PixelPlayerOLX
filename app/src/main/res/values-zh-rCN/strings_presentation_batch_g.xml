@@ -433,4 +433,6 @@
     <string name="player_playback_options_sleep_remaining">剩余 %1$d 分钟</string>
     <string name="player_playback_options_remaining_tracks">剩余 %1$d 首</string>
     <string name="player_playback_options_state_off">关闭</string>
+    <string name="player_playback_options_lyrics_rematch">重新匹配歌词</string>
+    <string name="player_playback_options_lyrics_rematch_hint">重新搜索匹配/导入当前歌曲的歌词</string>
 </resources>
